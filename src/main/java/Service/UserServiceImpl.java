@@ -1,0 +1,69 @@
+package Service;
+
+import DAO.UserDao;
+import DAO.UserDaoImpl;
+import Model.User;
+
+public class UserServiceImpl implements UserService {
+	UserDao userDao = new UserDaoImpl();
+
+	@Override
+	public User login(String username, String password) {
+		User user = this.get(username);
+		if (user != null && password.equals(user.getPassWord())) {
+			return user;
+		}
+		return null;
+	}
+
+	public User get(String username) {
+		return userDao.get(username);
+	}
+
+	@Override
+	public boolean register(String username, String password, String email, String fullname, String phone) {
+		if (userDao.checkExistUsername(username)) {
+			return false;
+		}
+		long millis = System.currentTimeMillis();
+		java.sql.Date date = new java.sql.Date(millis);
+		userDao.insert(new User(1, email, username, fullname, password, null, 5, phone, date));
+		return true;
+	}
+
+	public boolean checkExistEmail(String email) {
+		return userDao.checkExistEmail(email);
+	}
+
+	public boolean checkExistUsername(String username) {
+		return userDao.checkExistUsername(username);
+	}
+
+	@Override
+	public boolean checkExistPhone(String phone) {
+		return userDao.checkExistPhone(phone);
+	}
+
+	@Override
+	public void insert(User user) {
+		userDao.insert(user);
+	}
+	
+	public User findByEmail(String email) {
+		return userDao.findByEmail(email);
+	}
+	
+	public boolean validateToken(String email, String token) {
+		return userDao.validateToken(email, token);
+	}
+	public void updatePassword(String email, String newPassword) {
+		userDao.updatePassword(email, newPassword);
+	}
+	
+	public void saveToken(String email, String token) {
+		userDao.saveToken(email, token);
+	}
+
+	
+	
+}
